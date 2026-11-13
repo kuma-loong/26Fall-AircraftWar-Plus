@@ -7,7 +7,7 @@
 ## 🛠 技术栈
 
 - **开发语言**：Java（JDK 17），Kotlin 的引入待后续确定。
-- **目标平台**：Android，最低支持 Android 8.0（API 26），当前编译及目标 API 为 35。
+- **目标平台**：Android，工程名为 `AircraftWar2026`，最低支持 Android 11（API 30），当前编译及目标 API 为 35。
 - **构建工具**：Gradle 8.11.1、Android Gradle Plugin 8.9.2。
 - **测试框架**：JUnit 5（桌面代码回归测试）。
 - **开发环境**：Linux 工作站、VS Code Remote SSH；Mac 运行 Android 模拟器。
