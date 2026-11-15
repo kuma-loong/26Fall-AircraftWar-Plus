@@ -1,10 +1,6 @@
 package edu.hitsz.basic;
 
 import edu.hitsz.aircraft.AbstractAircraft;
-import edu.hitsz.application.GameViewport;
-import edu.hitsz.application.ImageManager;
-
-import java.awt.image.BufferedImage;
 
 /**
  * 可飞行对象的基类
@@ -20,14 +16,7 @@ public abstract class AbstractFlyingObject {
     protected int speedX;
     protected int speedY;
 
-    //图片, null 表示未设置
-    protected BufferedImage image = null;
-
-    //x 轴长度，根据图片尺寸获得, -1 表示未设置
-    protected int width = -1;
-
-    //y 轴长度，根据图片尺寸获得, -1 表示未设置
-    protected int height = -1;
+    private Sprite sprite;
 
     //有效（生存）标记，标记为 false的对象会在下次刷新时清除
     protected boolean isValid = true;
@@ -56,7 +45,7 @@ public abstract class AbstractFlyingObject {
         int effectiveSpeedY = getEffectiveSpeed(speedY);
         locationX += effectiveSpeedX;
         locationY += effectiveSpeedY;
-        if (locationX <= 0 || locationX >= GameViewport.getWidth()) {
+        if (locationX <= 0 || locationX >= Playfield.getWidth()) {
             // 横向超出边界后反向
             speedX = -speedX;
         }
@@ -167,29 +156,20 @@ public abstract class AbstractFlyingObject {
         return speedY;
     }
 
-    public BufferedImage getImage() {
-        if (image == null){
-            image = ImageManager.get(this);
+    public Sprite getSprite() {
+        if (sprite == null) {
+            sprite = Sprite.forType(getClass());
         }
-        return image;
+        return sprite;
     }
 
     public int getWidth() {
-        if (width == -1){
-            // 若未设置，则查询图片宽度并设置
-            width = ImageManager.get(this).getWidth();
-        }
-        return width;
+        return getSprite().getWidth();
     }
 
     public int getHeight() {
-        if (height == -1){
-            // 若未设置，则查询图片高度并设置
-            height = ImageManager.get(this).getHeight();
-        }
-        return height;
+        return getSprite().getHeight();
     }
-
 
     /**
      * 标记消失

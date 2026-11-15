@@ -1,5 +1,7 @@
 package edu.hitsz.application;
 
+import edu.hitsz.basic.Playfield;
+
 import java.awt.Dimension;
 
 /**
@@ -7,9 +9,6 @@ import java.awt.Dimension;
  * 统一提供游戏逻辑坐标边界。
  */
 public final class GameViewport {
-    private static int width = Main.WINDOW_WIDTH;
-    private static int height = Main.WINDOW_HEIGHT;
-
     private GameViewport() {
     }
 
@@ -17,8 +16,7 @@ public final class GameViewport {
      * 重置为默认窗口尺寸。
      */
     public static synchronized void reset() {
-        width = Main.WINDOW_WIDTH;
-        height = Main.WINDOW_HEIGHT;
+        Playfield.configure(Main.WINDOW_WIDTH, Main.WINDOW_HEIGHT);
     }
 
     /**
@@ -28,8 +26,7 @@ public final class GameViewport {
      * @param height 目标高度
      */
     public static synchronized void configure(int width, int height) {
-        GameViewport.width = Math.max(1, width);
-        GameViewport.height = Math.max(1, height);
+        Playfield.configure(width, height);
     }
 
     /**
@@ -60,10 +57,10 @@ public final class GameViewport {
     }
 
     public static synchronized int getWidth() {
-        return width;
+        return Playfield.getWidth();
     }
 
     public static synchronized int getHeight() {
-        return height;
+        return Playfield.getHeight();
     }
 }

@@ -1,7 +1,7 @@
 package edu.hitsz.aircraft;
 
-import edu.hitsz.application.ImageManager;
-import edu.hitsz.application.GameViewport;
+import edu.hitsz.basic.Sprite;
+import edu.hitsz.basic.Playfield;
 import edu.hitsz.shootstrategy.CircleShootStrategy;
 import edu.hitsz.shootstrategy.ScatterShootStrategy;
 import edu.hitsz.shootstrategy.StraightShootStrategy;
@@ -36,22 +36,21 @@ public class HeroAircraft extends AbstractAircraft {
         if (instance == null) {
             synchronized (HeroAircraft.class) {
                 if (instance == null) {
-                    instance = new HeroAircraft(
-                            GameViewport.getWidth() / 2,
-                            GameViewport.getHeight() - ImageManager.HERO_IMAGE.getHeight(),
-                            0,
-                            -10,
-                            100
-                    );
+                    instance = create();
                 }
             }
         }
         return instance;
     }
 
+    public static HeroAircraft create() {
+        return new HeroAircraft(Playfield.getWidth() / 2,
+                Playfield.getHeight() - Sprite.HERO.getHeight(), 0, -10, 100);
+    }
+
     @Override
     public void forward() {
-        // 英雄机由鼠标控制，不通过forward函数移动
+        // 英雄机位置由输入控制。
     }
 
     /**
@@ -62,7 +61,7 @@ public class HeroAircraft extends AbstractAircraft {
         fireEffectVersion++;
         this.hp = this.maxHp;
         this.isValid = true;
-        this.setLocation(GameViewport.getWidth() / 2, GameViewport.getHeight() - ImageManager.HERO_IMAGE.getHeight());
+        this.setLocation(Playfield.getWidth() / 2, Playfield.getHeight() - getHeight());
         this.setDefaultShootStrategy();
     }
 

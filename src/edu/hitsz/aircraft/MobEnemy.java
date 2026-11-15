@@ -1,6 +1,6 @@
 package edu.hitsz.aircraft;
 
-import edu.hitsz.application.GameViewport;
+import edu.hitsz.basic.Playfield;
 import edu.hitsz.shootstrategy.NoShootStrategy;
 
 /**
@@ -19,7 +19,7 @@ public class MobEnemy extends AbstractAircraft {
     public void forward() {
         super.forward();
         // 判定 y 轴向下飞行出界
-        if (locationY >= GameViewport.getHeight()) {
+        if (locationY >= Playfield.getHeight()) {
             vanish();
         }
     }

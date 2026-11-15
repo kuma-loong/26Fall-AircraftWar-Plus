@@ -1,6 +1,6 @@
 package edu.hitsz.aircraft;
 
-import edu.hitsz.application.GameViewport;
+import edu.hitsz.basic.Playfield;
 import edu.hitsz.factory.ItemPoolType;
 import edu.hitsz.shootstrategy.DoubleStraightShootStrategy;
 
@@ -24,7 +24,7 @@ public class ElitePlusEnemy extends AbstractAircraft {
     @Override
     public void forward() {
         super.forward();
-        if (locationY >= GameViewport.getHeight()) {
+        if (locationY >= Playfield.getHeight()) {
             vanish();
         }
     }

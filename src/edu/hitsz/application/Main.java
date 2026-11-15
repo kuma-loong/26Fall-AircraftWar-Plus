@@ -1,7 +1,8 @@
 package edu.hitsz.application;
 
-import javax.swing.*;
-import java.awt.*;
+import edu.hitsz.basic.Playfield;
+
+import javax.swing.SwingUtilities;
 
 /**
  * 程序入口
@@ -9,8 +10,8 @@ import java.awt.*;
  */
 public class Main {
 
-    public static final int WINDOW_WIDTH = 512;
-    public static final int WINDOW_HEIGHT = 768;
+    public static final int WINDOW_WIDTH = Playfield.DEFAULT_WIDTH;
+    public static final int WINDOW_HEIGHT = Playfield.DEFAULT_HEIGHT;
 
     public static void main(String[] args) {
 

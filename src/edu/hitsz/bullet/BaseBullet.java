@@ -1,6 +1,6 @@
 package edu.hitsz.bullet;
 
-import edu.hitsz.application.GameViewport;
+import edu.hitsz.basic.Playfield;
 import edu.hitsz.basic.AbstractFlyingObject;
 
 /**
@@ -21,12 +21,12 @@ public abstract class BaseBullet extends AbstractFlyingObject {
         super.forward();
 
         // 判定 x 轴出界
-        if (locationX <= 0 || locationX >= GameViewport.getWidth()) {
+        if (locationX <= 0 || locationX >= Playfield.getWidth()) {
             vanish();
         }
 
         // 判定 y 轴出界
-        if (speedY > 0 && locationY >= GameViewport.getHeight()) {
+        if (speedY > 0 && locationY >= Playfield.getHeight()) {
             // 向下飞行出界
             vanish();
         }else if (locationY <= 0){
