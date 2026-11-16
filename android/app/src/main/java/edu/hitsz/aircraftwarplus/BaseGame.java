@@ -7,28 +7,50 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
+import edu.hitsz.application.GameEngine;
+import edu.hitsz.application.GameSettings;
+import edu.hitsz.basic.AbstractFlyingObject;
+import edu.hitsz.basic.Playfield;
+import edu.hitsz.basic.Sprite;
+import edu.hitsz.dao.GameDifficulty;
+
 final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runnable {
-    private static final int WORLD_WIDTH = 512;
-    private static final int WORLD_HEIGHT = 768;
-    private static final long FRAME_MILLIS = 40;
+    private static final int WORLD_WIDTH = Playfield.DEFAULT_WIDTH;
+    private static final int WORLD_HEIGHT = Playfield.DEFAULT_HEIGHT;
 
     private final Bitmap background;
-    private final Bitmap hero;
+    private final ImageManager images;
+    private final GameEngine engine;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Paint hudPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Rect backgroundBounds = new Rect();
     private Thread gameThread;
     private boolean surfaceReady;
     private boolean active;
     private int backgroundTop;
+    private volatile Touch target;
 
-    BaseGame(Context context) {
+    private record Touch(float x, float y) {
+    }
+
+    BaseGame(Context context, GameDifficulty difficulty) {
         super(context);
-        ImageManager images = new ImageManager(getResources());
-        background = images.load(R.drawable.bg_easy);
-        hero = images.load(R.drawable.hero);
+        images = new ImageManager(getResources());
+        background = images.load(switch (difficulty) {
+            case EASY -> R.drawable.bg_easy;
+            case NORMAL -> R.drawable.bg_normal;
+            case HARD -> R.drawable.bg_hard;
+        });
+        for (Sprite sprite : Sprite.values()) {
+            images.load(resourceFor(sprite));
+        }
+        engine = GameEngine.create(new GameSettings(difficulty), sound -> { });
+        hudPaint.setTextSize(21);
+        hudPaint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         getHolder().addCallback(this);
     }
 
@@ -59,7 +81,7 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
     }
 
     private void startLoop() {
-        if (active && surfaceReady && gameThread == null) {
+        if (active && surfaceReady && gameThread == null && !engine.isGameOver()) {
             gameThread = new Thread(this, "AircraftWar-Game");
             gameThread.start();
         }
@@ -87,8 +109,13 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
     @Override
     public void run() {
         SurfaceHolder holder = getHolder();
-        while (!Thread.currentThread().isInterrupted()) {
+        while (!Thread.currentThread().isInterrupted() && !engine.isGameOver()) {
             long frameStart = SystemClock.uptimeMillis();
+            Touch next = target;
+            if (next != null) {
+                engine.getHeroAircraft().setLocation(next.x(), next.y());
+            }
+            engine.action();
             Canvas canvas = holder.lockCanvas();
             if (canvas != null) {
                 try {
@@ -97,7 +124,7 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
                     holder.unlockCanvasAndPost(canvas);
                 }
             }
-            long remaining = FRAME_MILLIS - (SystemClock.uptimeMillis() - frameStart);
+            long remaining = GameEngine.FRAME_MILLIS - (SystemClock.uptimeMillis() - frameStart);
             if (remaining > 0) {
                 try {
                     Thread.sleep(remaining);
@@ -110,8 +137,7 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
 
     private void drawFrame(Canvas canvas) {
         canvas.drawColor(Color.BLACK);
-        float scale = Math.min((float) canvas.getWidth() / WORLD_WIDTH,
-                (float) canvas.getHeight() / WORLD_HEIGHT);
+        float scale = fitScale(canvas.getWidth(), canvas.getHeight());
         canvas.save();
         canvas.translate((canvas.getWidth() - WORLD_WIDTH * scale) / 2,
                 (canvas.getHeight() - WORLD_HEIGHT * scale) / 2);
@@ -124,8 +150,92 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
         canvas.drawBitmap(background, null, backgroundBounds, paint);
         backgroundTop = (backgroundTop + 1) % WORLD_HEIGHT;
 
-        canvas.drawBitmap(hero, (WORLD_WIDTH - hero.getWidth()) / 2f,
-                WORLD_HEIGHT - hero.getHeight() * 1.5f, paint);
+        for (AbstractFlyingObject bullet : engine.getEnemyBullets()) {
+            drawSprite(canvas, bullet);
+        }
+        for (AbstractFlyingObject bullet : engine.getHeroBullets()) {
+            drawSprite(canvas, bullet);
+        }
+        for (AbstractFlyingObject enemy : engine.getEnemyAircrafts()) {
+            drawSprite(canvas, enemy);
+        }
+        for (AbstractFlyingObject item : engine.getItems()) {
+            drawSprite(canvas, item);
+        }
+        drawSprite(canvas, engine.getHeroAircraft());
+        drawHud(canvas);
         canvas.restore();
+    }
+
+    private void drawSprite(Canvas canvas, AbstractFlyingObject object) {
+        Bitmap bitmap = images.load(resourceFor(object.getSprite()));
+        canvas.drawBitmap(bitmap, object.getLocationX() - bitmap.getWidth() / 2,
+                object.getLocationY() - bitmap.getHeight() / 2, paint);
+    }
+
+    private void drawHud(Canvas canvas) {
+        hudPaint.setColor(Color.WHITE);
+        hudPaint.setTextAlign(Paint.Align.LEFT);
+        hudPaint.setShadowLayer(3, 1, 1, Color.BLACK);
+        canvas.drawText("SCORE: " + engine.getScore(), 12, 25, hudPaint);
+        canvas.drawText("LIFE: " + engine.getHeroAircraft().getHp(), 12, 49, hudPaint);
+        if (engine.getComboCount() > 1) {
+            canvas.drawText("COMBO: x" + engine.getComboCount(), 12, 73, hudPaint);
+        }
+        hudPaint.setTextAlign(Paint.Align.RIGHT);
+        hudPaint.setColor(0xffffa500);
+        canvas.drawText(engine.getComboScoreRewardText(), WORLD_WIDTH - 12, 25, hudPaint);
+        hudPaint.setColor(0xffff8066);
+        canvas.drawText(engine.getComboHpRewardText(), WORLD_WIDTH - 12, 49, hudPaint);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                int width = getWidth();
+                int height = getHeight();
+                float scale = fitScale(width, height);
+                if (scale > 0) {
+                    float x = (event.getX() - (width - WORLD_WIDTH * scale) / 2) / scale;
+                    float y = (event.getY() - (height - WORLD_HEIGHT * scale) / 2) / scale;
+                    float halfWidth = Sprite.HERO.getWidth() / 2f;
+                    float halfHeight = Sprite.HERO.getHeight() / 2f;
+                    target = new Touch(Math.max(halfWidth, Math.min(WORLD_WIDTH - halfWidth, x)),
+                            Math.max(halfHeight, Math.min(WORLD_HEIGHT - halfHeight, y)));
+                }
+            }
+            case MotionEvent.ACTION_UP -> performClick();
+            default -> { }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean performClick() {
+        super.performClick();
+        return true;
+    }
+
+    private static float fitScale(int width, int height) {
+        return Math.min((float) width / WORLD_WIDTH, (float) height / WORLD_HEIGHT);
+    }
+
+    private static int resourceFor(Sprite sprite) {
+        return switch (sprite) {
+            case HERO -> R.drawable.hero;
+            case MOB -> R.drawable.mob;
+            case ELITE -> R.drawable.elite;
+            case ELITE_PLUS -> R.drawable.elite_plus;
+            case ACE -> R.drawable.ace;
+            case BOSS -> R.drawable.boss;
+            case HERO_BULLET -> R.drawable.bullet_hero;
+            case ENEMY_BULLET -> R.drawable.bullet_enemy;
+            case BLOOD -> R.drawable.prop_blood;
+            case BOMB -> R.drawable.prop_bomb;
+            case FIRE -> R.drawable.prop_bullet;
+            case SUPER_FIRE -> R.drawable.prop_bullet_plus;
+            case FREEZE -> R.drawable.prop_freeze;
+        };
     }
 }
