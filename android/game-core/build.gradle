@@ -10,5 +10,6 @@ sourceSets.main.java {
     include 'edu/hitsz/aircraft/**', 'edu/hitsz/basic/**', 'edu/hitsz/bullet/**'
     include 'edu/hitsz/factory/**', 'edu/hitsz/item/**', 'edu/hitsz/shootstrategy/**'
     include 'edu/hitsz/application/GameEngine.java', 'edu/hitsz/application/GameSettings.java'
+    include 'edu/hitsz/application/mode/GameOverInfo.java'
     include 'edu/hitsz/application/rules/**', 'edu/hitsz/dao/GameDifficulty.java'
 }

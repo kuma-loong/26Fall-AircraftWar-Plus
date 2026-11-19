@@ -13,10 +13,13 @@ import android.view.SurfaceView;
 
 import edu.hitsz.application.GameEngine;
 import edu.hitsz.application.GameSettings;
+import edu.hitsz.application.mode.GameOverInfo;
 import edu.hitsz.basic.AbstractFlyingObject;
 import edu.hitsz.basic.Playfield;
 import edu.hitsz.basic.Sprite;
 import edu.hitsz.dao.GameDifficulty;
+
+import java.util.function.Consumer;
 
 final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runnable {
     private static final int WORLD_WIDTH = Playfield.DEFAULT_WIDTH;
@@ -25,6 +28,7 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
     private final Bitmap background;
     private final ImageManager images;
     private final GameEngine engine;
+    private final Consumer<GameOverInfo> onGameOver;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint hudPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Rect backgroundBounds = new Rect();
@@ -37,8 +41,9 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
     private record Touch(float x, float y) {
     }
 
-    BaseGame(Context context, GameDifficulty difficulty) {
+    BaseGame(Context context, GameDifficulty difficulty, Consumer<GameOverInfo> onGameOver) {
         super(context);
+        this.onGameOver = onGameOver;
         images = new ImageManager(getResources());
         background = images.load(switch (difficulty) {
             case EASY -> R.drawable.bg_easy;
@@ -123,6 +128,10 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
                 } finally {
                     holder.unlockCanvasAndPost(canvas);
                 }
+            }
+            if (engine.isGameOver()) {
+                onGameOver.accept(new GameOverInfo(engine.getDifficulty(), engine.getScore()));
+                break;
             }
             long remaining = GameEngine.FRAME_MILLIS - (SystemClock.uptimeMillis() - frameStart);
             if (remaining > 0) {
