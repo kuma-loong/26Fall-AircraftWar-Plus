@@ -70,7 +70,10 @@ public abstract class Game extends JPanel {
             case HERO_HIT -> { }
             case ENEMY_HIT -> AudioManager.playBulletHit();
             case PICKUP -> AudioManager.playGetSupply();
-            case BOMB -> AudioManager.playBombExplosion();
+            case BOMB -> {
+                AudioManager.playGetSupply();
+                AudioManager.playBombExplosion();
+            }
             case BOSS_START -> AudioManager.playBossBgm();
             case BOSS_END -> AudioManager.resumeNormalBgm();
             case GAME_OVER -> {

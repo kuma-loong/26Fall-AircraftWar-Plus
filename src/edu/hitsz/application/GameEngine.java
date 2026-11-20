@@ -273,7 +273,9 @@ public abstract class GameEngine {
                 continue;
             }
             if (heroAircraft.crash(item)) {
-                playSound.accept(Sound.PICKUP);
+                if (!(item instanceof BombItem)) {
+                    playSound.accept(Sound.PICKUP);
+                }
                 activateItem(item);
                 item.vanish();
             }

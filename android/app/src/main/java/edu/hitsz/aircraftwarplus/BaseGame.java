@@ -41,7 +41,8 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
     private record Touch(float x, float y) {
     }
 
-    BaseGame(Context context, GameDifficulty difficulty, Consumer<GameOverInfo> onGameOver) {
+    BaseGame(Context context, GameDifficulty difficulty, Consumer<GameOverInfo> onGameOver,
+            Consumer<GameEngine.Sound> onSound) {
         super(context);
         this.onGameOver = onGameOver;
         images = new ImageManager(getResources());
@@ -53,7 +54,7 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
         for (Sprite sprite : Sprite.values()) {
             images.load(resourceFor(sprite));
         }
-        engine = GameEngine.create(new GameSettings(difficulty), sound -> { });
+        engine = GameEngine.create(new GameSettings(difficulty), onSound);
         hudPaint.setTextSize(21);
         hudPaint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         getHolder().addCallback(this);

@@ -17,6 +17,7 @@ public class GameActivity extends Activity {
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private BaseGame game;
+    private GameAudio audio;
     private GameOverInfo result;
     private AlertDialog resultDialog;
 
@@ -28,7 +29,10 @@ public class GameActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         GameDifficulty difficulty = GameUi.parseDifficulty(getIntent().getStringExtra(EXTRA_DIFFICULTY));
-        game = new BaseGame(this, difficulty, event -> mainHandler.post(() -> onGameOver(event)));
+        audio = new GameAudio(this, new GamePreferences(this).isMusicEnabled());
+        game = new BaseGame(this, difficulty,
+                event -> mainHandler.post(() -> onGameOver(event)),
+                sound -> mainHandler.post(() -> audio.onSound(sound)));
         GameUi.setContent(this, game);
 
         if (savedInstanceState != null && savedInstanceState.containsKey(STATE_SCORE)) {
@@ -40,6 +44,7 @@ public class GameActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (result == null) {
+            audio.setActive(true);
             game.setActive(true);
         } else {
             showResult();
@@ -49,6 +54,7 @@ public class GameActivity extends Activity {
     @Override
     protected void onPause() {
         game.setActive(false);
+        audio.setActive(false);
         super.onPause();
     }
 
@@ -63,6 +69,7 @@ public class GameActivity extends Activity {
     @Override
     protected void onDestroy() {
         mainHandler.removeCallbacksAndMessages(null);
+        audio.release();
         if (resultDialog != null) {
             resultDialog.dismiss();
         }
