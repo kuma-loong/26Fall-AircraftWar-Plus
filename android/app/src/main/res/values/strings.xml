@@ -9,4 +9,15 @@
     <string name="game_over">游戏结束</string>
     <string name="final_score">本局得分：%1$d</string>
     <string name="return_to_menu">返回菜单</string>
+    <string name="open_leaderboard">本地排行榜</string>
+    <string name="rank_title">%1$s难度排行榜</string>
+    <string name="loading_scores">正在读取成绩</string>
+    <string name="no_scores">暂无成绩</string>
+    <string name="delete_score">删除</string>
+    <string name="delete_named_score">删除 %1$s 的成绩</string>
+    <string name="delete_score_prompt">删除 %1$s 的这条成绩？</string>
+    <string name="player_name">玩家姓名</string>
+    <string name="default_player_name" translatable="false">Player</string>
+    <string name="save_score">保存成绩</string>
+    <string name="score_database_error">无法访问本地成绩</string>
 </resources>

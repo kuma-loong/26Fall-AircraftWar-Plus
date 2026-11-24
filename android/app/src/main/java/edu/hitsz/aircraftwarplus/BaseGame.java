@@ -1,5 +1,6 @@
 package edu.hitsz.aircraftwarplus;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -21,6 +22,7 @@ import edu.hitsz.dao.GameDifficulty;
 
 import java.util.function.Consumer;
 
+@SuppressLint("ViewConstructor")
 final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runnable {
     private static final int WORLD_WIDTH = Playfield.DEFAULT_WIDTH;
     private static final int WORLD_HEIGHT = Playfield.DEFAULT_HEIGHT;

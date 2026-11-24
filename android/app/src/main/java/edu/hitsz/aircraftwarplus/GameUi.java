@@ -2,7 +2,7 @@ package edu.hitsz.aircraftwarplus;
 
 import android.app.Activity;
 import android.graphics.Insets;
-import android.view.View;
+import android.os.Build;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 
@@ -12,11 +12,12 @@ final class GameUi {
     private GameUi() {
     }
 
-    static void setContent(Activity activity, View content) {
-        activity.getWindow().setDecorFitsSystemWindows(false);
+    @SuppressWarnings("deprecation")
+    static FrameLayout createContent(Activity activity) {
+        if (Build.VERSION.SDK_INT <= 34) {
+            activity.getWindow().setDecorFitsSystemWindows(false);
+        }
         FrameLayout root = new FrameLayout(activity);
-        root.addView(content, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         root.setOnApplyWindowInsetsListener((view, windowInsets) -> {
             Insets insets = windowInsets.getInsets(
                     WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -24,6 +25,15 @@ final class GameUi {
             return windowInsets;
         });
         activity.setContentView(root);
+        return root;
+    }
+
+    static int difficultyLabel(GameDifficulty difficulty) {
+        return switch (difficulty) {
+            case EASY -> R.string.difficulty_easy;
+            case NORMAL -> R.string.difficulty_normal;
+            case HARD -> R.string.difficulty_hard;
+        };
     }
 
     static GameDifficulty parseDifficulty(String name) {

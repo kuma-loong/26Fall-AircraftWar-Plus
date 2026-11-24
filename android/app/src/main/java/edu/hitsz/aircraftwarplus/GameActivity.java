@@ -7,6 +7,10 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 
 import edu.hitsz.application.mode.GameOverInfo;
 import edu.hitsz.dao.GameDifficulty;
@@ -33,7 +37,9 @@ public class GameActivity extends Activity {
         game = new BaseGame(this, difficulty,
                 event -> mainHandler.post(() -> onGameOver(event)),
                 sound -> mainHandler.post(() -> audio.onSound(sound)));
-        GameUi.setContent(this, game);
+        FrameLayout root = GameUi.createContent(this);
+        root.addView(game, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         if (savedInstanceState != null && savedInstanceState.containsKey(STATE_SCORE)) {
             result = new GameOverInfo(difficulty, savedInstanceState.getInt(STATE_SCORE));
@@ -84,13 +90,35 @@ public class GameActivity extends Activity {
     }
 
     private void showResult() {
-        if (resultDialog == null) {
-            resultDialog = new AlertDialog.Builder(this)
-                    .setTitle(R.string.game_over)
-                    .setMessage(getString(R.string.final_score, result.score()))
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.return_to_menu, (dialog, which) -> finish())
-                    .show();
+        if (resultDialog != null) {
+            return;
         }
+        EditText name = new EditText(this);
+        name.setSingleLine();
+        name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PERSON_NAME);
+        name.setFilters(new InputFilter[]{new InputFilter.LengthFilter(40)});
+        name.setHint(R.string.player_name);
+
+        FrameLayout form = new FrameLayout(this);
+        int padding = Math.round(24 * getResources().getDisplayMetrics().density);
+        form.setPadding(padding, 0, padding, 0);
+        form.addView(name, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+
+        resultDialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.game_over)
+                .setMessage(getString(R.string.final_score, result.score()))
+                .setView(form)
+                .setCancelable(false)
+                .setPositiveButton(R.string.save_score, (dialog, which) -> {
+                    String playerName = name.getText().toString().trim();
+                    if (playerName.isEmpty()) {
+                        playerName = getString(R.string.default_player_name);
+                    }
+                    startActivity(LeaderboardActivity.scoredRound(this, result, playerName));
+                    finish();
+                })
+                .setNegativeButton(R.string.return_to_menu, (dialog, which) -> finish())
+                .show();
     }
 }

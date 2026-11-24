@@ -2,7 +2,7 @@ package edu.hitsz.aircraftwarplus;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.view.View;
+import android.view.ViewGroup;
 import android.widget.RadioGroup;
 import android.widget.Switch;
 
@@ -12,8 +12,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        View menu = getLayoutInflater().inflate(R.layout.activity_main, null);
-        GameUi.setContent(this, menu);
+        ViewGroup menu = GameUi.createContent(this);
+        getLayoutInflater().inflate(R.layout.activity_main, menu, true);
 
         GamePreferences preferences = new GamePreferences(this);
         RadioGroup difficulties = menu.findViewById(R.id.difficulties);
@@ -31,6 +31,8 @@ public class MainActivity extends Activity {
 
         menu.findViewById(R.id.start_game).setOnClickListener(view ->
                 startActivity(GameActivity.intent(this, selectedDifficulty(difficulties.getCheckedRadioButtonId()))));
+        menu.findViewById(R.id.open_leaderboard).setOnClickListener(view ->
+                startActivity(LeaderboardActivity.intent(this, selectedDifficulty(difficulties.getCheckedRadioButtonId()))));
     }
 
     private GameDifficulty selectedDifficulty(int checkedId) {
