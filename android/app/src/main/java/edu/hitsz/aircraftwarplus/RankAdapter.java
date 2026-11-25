@@ -12,6 +12,7 @@ import edu.hitsz.dao.ScoreRecord;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 final class RankAdapter extends BaseAdapter {
@@ -60,11 +61,11 @@ final class RankAdapter extends BaseAdapter {
         }
         Row views = (Row) row.getTag();
         ScoreRecord record = getItem(position);
-        views.number().setText(Integer.toString(position + 1));
+        views.number().setText(String.format(Locale.getDefault(), "%d", position + 1));
         views.name().setText(record.getPlayerName());
         views.name().setTypeface(position == 0 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         views.time().setText(record.formatRecordTime());
-        views.score().setText(Integer.toString(record.getScore()));
+        views.score().setText(String.format(Locale.getDefault(), "%d", record.getScore()));
         views.delete().setContentDescription(parent.getContext().getString(
                 R.string.delete_named_score, record.getPlayerName()));
         views.delete().setOnClickListener(view -> onDelete.accept(record));
