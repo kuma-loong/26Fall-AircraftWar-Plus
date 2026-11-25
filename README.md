@@ -6,7 +6,7 @@
 
 ## 🛠 技术栈
 
-- **开发语言**：Java（JDK 17），Kotlin 的引入待后续确定。
+- **开发语言**：Java（JDK 17）。
 - **目标平台**：Android，工程名为 `AircraftWar2026`，最低支持 Android 11（API 30），当前编译及目标 API 为 35。
 - **构建工具**：Gradle 8.11.1、Android Gradle Plugin 8.9.2。
 - **测试框架**：JUnit 5（桌面代码回归测试）。
@@ -14,7 +14,7 @@
 
 ## 🚀 迭代里程碑（实验特性）
 
-当前已完成工作站环境配置、Android 工程初始化与桌面代码清理；Android 应用目前包含启动验证页面，游戏功能正在迁移准备阶段。
+Android 版已接入三档难度、触摸操控、Boss 战、道具、连击、背景音乐和音效，并用 SQLite 保存各难度的本地排行榜。桌面版与 Android 版复用游戏规则、成绩模型及 DAO 接口。
 
 ### 实验一：Android 开发技术与项目初始化
 
@@ -30,14 +30,14 @@
 
 ### 实验三：界面与音效
 
-- 实现移动端菜单、触摸操控、游戏绘制及结算界面。
+- 实现难度菜单、游戏结算和页面跳转。
 - 适配背景音乐、Boss 音乐和动作音效。
 - 处理游戏暂停、恢复及资源释放。
 
 ### 实验四：排行榜与存储
 
 - 实现按难度区分的本地排行榜。
-- 保存游戏成绩及设置，支持离线使用。
+- 用 SQLite 保存游戏成绩，用 SharedPreferences 保存难度与背景音乐开关，支持离线使用。
 
 ### 实验五：网络对战
 
@@ -91,6 +91,8 @@ bash scripts/android-build.sh assembleDebug
 adb install -r app-debug.apk
 ```
 
+打开应用后选择难度并开始游戏，拖动屏幕操控英雄机。游戏结束后可保存成绩，也可从菜单打开当前难度的本地排行榜。
+
 ## 📝 目录结构简述
 
 - `src/edu/hitsz/application`：桌面版入口、游戏调度、界面及音频管理。
@@ -99,7 +101,8 @@ adb install -r app-debug.apk
 - `src/edu/hitsz/shootstrategy`、`src/edu/hitsz/factory`：射击策略与实体工厂。
 - `src/edu/hitsz/dao`：排行榜记录与数据访问。
 - `test/`：桌面代码回归测试。
-- `android/`：Android 应用工程。
+- `android/app/`：Android 界面、输入、绘制、音频与 SQLite 实现。
+- `android/game-core/`：Android 构建复用的 Java 游戏规则和 DAO 接口，源码位于 `src/edu/hitsz`。
 - `scripts/`：环境配置、构建及验证脚本。
 - `docs/`：本学期工作记录。
 - `archive/2026-spring/`：上学期项目资料。
