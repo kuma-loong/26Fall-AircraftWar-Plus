@@ -1,4 +1,4 @@
-package edu.hitsz.aircraftwarplus;
+package edu.hitsz.aircraftwarplus.rank;
 
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import static edu.hitsz.aircraftwarplus.RankDbHelper.SCORES;
+import static edu.hitsz.aircraftwarplus.rank.RankDbHelper.SCORES;
 
 final class SqliteScoreRecordDao implements ScoreRecordDao {
     private final RankDbHelper helper;

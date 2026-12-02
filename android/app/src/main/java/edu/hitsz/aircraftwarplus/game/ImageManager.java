@@ -1,4 +1,4 @@
-package edu.hitsz.aircraftwarplus;
+package edu.hitsz.aircraftwarplus.game;
 
 import android.content.res.Resources;
 import android.graphics.Bitmap;

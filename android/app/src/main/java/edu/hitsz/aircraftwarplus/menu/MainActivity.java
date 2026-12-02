@@ -1,4 +1,4 @@
-package edu.hitsz.aircraftwarplus;
+package edu.hitsz.aircraftwarplus.menu;
 
 import android.app.Activity;
 import android.os.Bundle;
@@ -6,6 +6,11 @@ import android.view.ViewGroup;
 import android.widget.RadioGroup;
 import android.widget.Switch;
 
+import edu.hitsz.aircraftwarplus.R;
+import edu.hitsz.aircraftwarplus.game.GameActivity;
+import edu.hitsz.aircraftwarplus.rank.LeaderboardActivity;
+import edu.hitsz.aircraftwarplus.settings.GamePreferences;
+import edu.hitsz.aircraftwarplus.ui.GameUi;
 import edu.hitsz.dao.GameDifficulty;
 
 public class MainActivity extends Activity {

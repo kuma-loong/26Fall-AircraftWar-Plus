@@ -1,4 +1,4 @@
-package edu.hitsz.aircraftwarplus;
+package edu.hitsz.aircraftwarplus.rank;
 
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;

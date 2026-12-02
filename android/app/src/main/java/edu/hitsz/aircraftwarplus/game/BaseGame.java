@@ -1,4 +1,4 @@
-package edu.hitsz.aircraftwarplus;
+package edu.hitsz.aircraftwarplus.game;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -12,6 +12,7 @@ import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
+import edu.hitsz.aircraftwarplus.R;
 import edu.hitsz.application.GameEngine;
 import edu.hitsz.application.GameSettings;
 import edu.hitsz.application.mode.GameOverInfo;

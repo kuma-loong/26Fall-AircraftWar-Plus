@@ -1,4 +1,4 @@
-package edu.hitsz.aircraftwarplus;
+package edu.hitsz.aircraftwarplus.game;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -12,11 +12,15 @@ import android.text.InputType;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 
+import edu.hitsz.aircraftwarplus.R;
+import edu.hitsz.aircraftwarplus.rank.LeaderboardActivity;
+import edu.hitsz.aircraftwarplus.settings.GamePreferences;
+import edu.hitsz.aircraftwarplus.ui.GameUi;
 import edu.hitsz.application.mode.GameOverInfo;
 import edu.hitsz.dao.GameDifficulty;
 
 public class GameActivity extends Activity {
-    static final String EXTRA_DIFFICULTY = "difficulty";
+    public static final String EXTRA_DIFFICULTY = "difficulty";
     private static final String STATE_SCORE = "result_score";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -25,7 +29,7 @@ public class GameActivity extends Activity {
     private GameOverInfo result;
     private AlertDialog resultDialog;
 
-    static Intent intent(Context context, GameDifficulty difficulty) {
+    public static Intent intent(Context context, GameDifficulty difficulty) {
         return new Intent(context, GameActivity.class).putExtra(EXTRA_DIFFICULTY, difficulty.name());
     }
 

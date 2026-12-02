@@ -1,4 +1,4 @@
-package edu.hitsz.aircraftwarplus;
+package edu.hitsz.aircraftwarplus.game;
 
 import android.content.Context;
 import android.media.AudioAttributes;
@@ -6,6 +6,7 @@ import android.media.MediaPlayer;
 import android.media.SoundPool;
 import android.util.SparseBooleanArray;
 
+import edu.hitsz.aircraftwarplus.R;
 import edu.hitsz.application.GameEngine;
 
 final class GameAudio {

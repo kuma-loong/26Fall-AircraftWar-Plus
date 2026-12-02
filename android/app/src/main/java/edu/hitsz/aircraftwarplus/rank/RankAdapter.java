@@ -1,4 +1,4 @@
-package edu.hitsz.aircraftwarplus;
+package edu.hitsz.aircraftwarplus.rank;
 
 import android.graphics.Typeface;
 import android.view.LayoutInflater;
@@ -8,6 +8,7 @@ import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.TextView;
 
+import edu.hitsz.aircraftwarplus.R;
 import edu.hitsz.dao.ScoreRecord;
 
 import java.util.Collections;

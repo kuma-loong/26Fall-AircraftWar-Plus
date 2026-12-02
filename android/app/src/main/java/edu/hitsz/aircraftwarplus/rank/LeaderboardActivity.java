@@ -1,4 +1,4 @@
-package edu.hitsz.aircraftwarplus;
+package edu.hitsz.aircraftwarplus.rank;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -12,6 +12,9 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import edu.hitsz.aircraftwarplus.R;
+import edu.hitsz.aircraftwarplus.game.GameActivity;
+import edu.hitsz.aircraftwarplus.ui.GameUi;
 import edu.hitsz.dao.GameDifficulty;
 import edu.hitsz.dao.ScoreBoardService;
 import edu.hitsz.dao.ScoreRecord;
@@ -35,12 +38,12 @@ public class LeaderboardActivity extends Activity {
     private TextView status;
     private boolean scoreSaved;
 
-    static Intent intent(Context context, GameDifficulty difficulty) {
+    public static Intent intent(Context context, GameDifficulty difficulty) {
         return new Intent(context, LeaderboardActivity.class)
                 .putExtra(GameActivity.EXTRA_DIFFICULTY, difficulty.name());
     }
 
-    static Intent scoredRound(Context context, GameOverInfo result, String playerName) {
+    public static Intent scoredRound(Context context, GameOverInfo result, String playerName) {
         return intent(context, result.difficulty())
                 .putExtra(EXTRA_ROUND, UUID.randomUUID().toString())
                 .putExtra(EXTRA_NAME, playerName)
