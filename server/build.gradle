@@ -1,0 +1,15 @@
+plugins { id 'application' }
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+application {
+    mainClass = 'edu.hitsz.aircraftwar.server.ServerMain'
+}
+
+dependencies {
+    implementation project(':network-protocol')
+    implementation 'org.xerial:sqlite-jdbc:3.51.1.0'
+}

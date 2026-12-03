@@ -1,0 +1,4 @@
+dependencyResolutionManagement { repositories { mavenCentral() } }
+rootProject.name = 'aircraftwar-server'
+include ':network-protocol'
+project(':network-protocol').projectDir = file('../network-protocol')
