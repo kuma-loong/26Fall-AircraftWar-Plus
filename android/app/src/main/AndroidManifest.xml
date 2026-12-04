@@ -13,6 +13,7 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".match.MatchActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".rank.OnlineLeaderboardActivity" android:exported="false" />
         <activity android:name=".rank.LeaderboardActivity" android:exported="false" />
         <activity android:name=".game.GameActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />

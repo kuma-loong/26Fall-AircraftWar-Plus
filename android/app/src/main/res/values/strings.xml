@@ -41,4 +41,12 @@
     <string name="match_loss">对手获胜</string>
     <string name="match_draw">平局</string>
     <string name="match_again">再来一局</string>
+    <string name="open_online_leaderboard">联网排行榜</string>
+    <string name="online_rank_title">%1$s难度联网排行榜</string>
+    <string name="upload_score">上传成绩</string>
+    <string name="uploading_score">正在上传成绩</string>
+    <string name="score_uploaded">成绩已上传</string>
+    <string name="score_upload_failed">成绩上传失败</string>
+    <string name="online_rank_unavailable">无法读取联网排行榜</string>
+    <string name="refresh_scores">刷新榜单</string>
 </resources>

@@ -76,5 +76,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/open_leaderboard" />
+        <Button
+            android:id="@+id/open_online_leaderboard"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/open_online_leaderboard" />
     </LinearLayout>
 </ScrollView>

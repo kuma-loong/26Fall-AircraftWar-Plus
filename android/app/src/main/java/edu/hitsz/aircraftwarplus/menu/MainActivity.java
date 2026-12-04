@@ -10,6 +10,7 @@ import edu.hitsz.aircraftwarplus.R;
 import edu.hitsz.aircraftwarplus.game.GameActivity;
 import edu.hitsz.aircraftwarplus.match.MatchActivity;
 import edu.hitsz.aircraftwarplus.rank.LeaderboardActivity;
+import edu.hitsz.aircraftwarplus.rank.OnlineLeaderboardActivity;
 import edu.hitsz.aircraftwarplus.settings.GamePreferences;
 import edu.hitsz.aircraftwarplus.ui.GameUi;
 import edu.hitsz.dao.GameDifficulty;
@@ -39,6 +40,8 @@ public class MainActivity extends Activity {
                 startActivity(GameActivity.intent(this, selectedDifficulty(difficulties.getCheckedRadioButtonId()))));
         menu.findViewById(R.id.open_match).setOnClickListener(view ->
                 startActivity(MatchActivity.intent(this, selectedDifficulty(difficulties.getCheckedRadioButtonId()))));
+        menu.findViewById(R.id.open_online_leaderboard).setOnClickListener(view ->
+                startActivity(OnlineLeaderboardActivity.intent(this, selectedDifficulty(difficulties.getCheckedRadioButtonId()))));
         menu.findViewById(R.id.open_leaderboard).setOnClickListener(view ->
                 startActivity(LeaderboardActivity.intent(this, selectedDifficulty(difficulties.getCheckedRadioButtonId()))));
     }

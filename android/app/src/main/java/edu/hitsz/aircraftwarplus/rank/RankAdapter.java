@@ -43,12 +43,12 @@ final class RankAdapter extends BaseAdapter {
 
     @Override
     public long getItemId(int position) {
-        return SqliteScoreRecordDao.idOf(getItem(position));
+        return onDelete == null ? position : SqliteScoreRecordDao.idOf(getItem(position));
     }
 
     @Override
     public boolean hasStableIds() {
-        return true;
+        return onDelete != null;
     }
 
     @Override
@@ -67,9 +67,12 @@ final class RankAdapter extends BaseAdapter {
         views.name().setTypeface(position == 0 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         views.time().setText(record.formatRecordTime());
         views.score().setText(String.format(Locale.getDefault(), "%d", record.getScore()));
-        views.delete().setContentDescription(parent.getContext().getString(
-                R.string.delete_named_score, record.getPlayerName()));
-        views.delete().setOnClickListener(view -> onDelete.accept(record));
+        views.delete().setVisibility(onDelete == null ? View.GONE : View.VISIBLE);
+        if (onDelete != null) {
+            views.delete().setContentDescription(parent.getContext().getString(
+                    R.string.delete_named_score, record.getPlayerName()));
+            views.delete().setOnClickListener(view -> onDelete.accept(record));
+        }
         return row;
     }
 
