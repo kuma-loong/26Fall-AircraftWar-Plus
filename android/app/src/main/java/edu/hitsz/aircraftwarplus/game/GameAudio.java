@@ -9,7 +9,7 @@ import android.util.SparseBooleanArray;
 import edu.hitsz.aircraftwarplus.R;
 import edu.hitsz.application.GameEngine;
 
-final class GameAudio {
+public final class GameAudio {
     private final boolean musicEnabled;
     private final MediaPlayer normalMusic;
     private final MediaPlayer bossMusic;
@@ -23,7 +23,7 @@ final class GameAudio {
     private boolean bossActive;
     private boolean ended;
 
-    GameAudio(Context context, boolean musicEnabled) {
+    public GameAudio(Context context, boolean musicEnabled) {
         this.musicEnabled = musicEnabled;
         normalMusic = musicEnabled ? createLoop(context, R.raw.bgm) : null;
         bossMusic = musicEnabled ? createLoop(context, R.raw.bgm_boss) : null;
@@ -44,7 +44,7 @@ final class GameAudio {
         gameOver = effects.load(context, R.raw.game_over, 1);
     }
 
-    void setActive(boolean active) {
+    public void setActive(boolean active) {
         this.active = active;
         if (active) {
             effects.autoResume();
@@ -54,7 +54,7 @@ final class GameAudio {
         updateMusic();
     }
 
-    void onSound(GameEngine.Sound sound) {
+    public void onSound(GameEngine.Sound sound) {
         switch (sound) {
             case HERO_HIT, ENEMY_HIT -> play(hit, 1);
             case PICKUP -> play(pickup, 1);
@@ -78,7 +78,7 @@ final class GameAudio {
         }
     }
 
-    void release() {
+    public void release() {
         effects.setOnLoadCompleteListener(null);
         effects.release();
         if (normalMusic != null) {

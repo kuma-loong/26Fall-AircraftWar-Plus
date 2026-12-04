@@ -8,6 +8,7 @@ import android.widget.Switch;
 
 import edu.hitsz.aircraftwarplus.R;
 import edu.hitsz.aircraftwarplus.game.GameActivity;
+import edu.hitsz.aircraftwarplus.match.MatchActivity;
 import edu.hitsz.aircraftwarplus.rank.LeaderboardActivity;
 import edu.hitsz.aircraftwarplus.settings.GamePreferences;
 import edu.hitsz.aircraftwarplus.ui.GameUi;
@@ -36,6 +37,8 @@ public class MainActivity extends Activity {
 
         menu.findViewById(R.id.start_game).setOnClickListener(view ->
                 startActivity(GameActivity.intent(this, selectedDifficulty(difficulties.getCheckedRadioButtonId()))));
+        menu.findViewById(R.id.open_match).setOnClickListener(view ->
+                startActivity(MatchActivity.intent(this, selectedDifficulty(difficulties.getCheckedRadioButtonId()))));
         menu.findViewById(R.id.open_leaderboard).setOnClickListener(view ->
                 startActivity(LeaderboardActivity.intent(this, selectedDifficulty(difficulties.getCheckedRadioButtonId()))));
     }

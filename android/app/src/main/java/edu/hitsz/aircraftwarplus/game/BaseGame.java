@@ -22,9 +22,10 @@ import edu.hitsz.basic.Sprite;
 import edu.hitsz.dao.GameDifficulty;
 
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
 @SuppressLint("ViewConstructor")
-final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runnable {
+public final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runnable {
     private static final int WORLD_WIDTH = Playfield.DEFAULT_WIDTH;
     private static final int WORLD_HEIGHT = Playfield.DEFAULT_HEIGHT;
 
@@ -32,6 +33,7 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
     private final ImageManager images;
     private final GameEngine engine;
     private final Consumer<GameOverInfo> onGameOver;
+    private final IntConsumer onScore;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint hudPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Rect backgroundBounds = new Rect();
@@ -44,10 +46,16 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
     private record Touch(float x, float y) {
     }
 
-    BaseGame(Context context, GameDifficulty difficulty, Consumer<GameOverInfo> onGameOver,
+    public BaseGame(Context context, GameDifficulty difficulty, Consumer<GameOverInfo> onGameOver,
             Consumer<GameEngine.Sound> onSound) {
+        this(context, difficulty, onGameOver, onSound, score -> {});
+    }
+
+    public BaseGame(Context context, GameDifficulty difficulty, Consumer<GameOverInfo> onGameOver,
+                    Consumer<GameEngine.Sound> onSound, IntConsumer onScore) {
         super(context);
         this.onGameOver = onGameOver;
+        this.onScore = onScore;
         images = new ImageManager(getResources());
         background = images.load(switch (difficulty) {
             case EASY -> R.drawable.bg_easy;
@@ -63,7 +71,7 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
         getHolder().addCallback(this);
     }
 
-    void setActive(boolean active) {
+    public void setActive(boolean active) {
         this.active = active;
         if (active) {
             startLoop();
@@ -118,6 +126,7 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
     @Override
     public void run() {
         SurfaceHolder holder = getHolder();
+        int previousScore = engine.getScore();
         while (!Thread.currentThread().isInterrupted() && !engine.isGameOver()) {
             long frameStart = SystemClock.uptimeMillis();
             Touch next = target;
@@ -125,6 +134,11 @@ final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runn
                 engine.getHeroAircraft().setLocation(next.x(), next.y());
             }
             engine.action();
+            int score = engine.getScore();
+            if (score != previousScore) {
+                previousScore = score;
+                onScore.accept(score);
+            }
             Canvas canvas = holder.lockCanvas();
             if (canvas != null) {
                 try {

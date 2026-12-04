@@ -20,4 +20,25 @@
     <string name="default_player_name" translatable="false">Player</string>
     <string name="save_score">保存成绩</string>
     <string name="score_database_error">无法访问本地成绩</string>
+    <string name="open_match">局域网对战</string>
+    <string name="finding_server">正在搜索局域网服务器</string>
+    <string name="connecting_server">正在连接服务器</string>
+    <string name="select_server">选择服务器</string>
+    <string name="server_not_found">未找到局域网服务器</string>
+    <string name="server_unreachable">无法连接服务器</string>
+    <string name="server_incompatible">客户端和服务端版本不匹配</string>
+    <string name="retry">重试</string>
+    <string name="room_full">房间已满</string>
+    <string name="room_waiting">难度 %1$s\n正在等待对手加入</string>
+    <string name="room_ready_status">难度 %1$s\n本方 %2$s · 对手 %3$s</string>
+    <string name="ready_yes">已准备</string>
+    <string name="ready_no">未准备</string>
+    <string name="match_ready">准备</string>
+    <string name="match_scores">本方 %1$d · 对手 %2$d</string>
+    <string name="match_waiting_result">本方已阵亡，正在等待对手结束</string>
+    <string name="match_interrupted">对战中断</string>
+    <string name="match_win">你赢了</string>
+    <string name="match_loss">对手获胜</string>
+    <string name="match_draw">平局</string>
+    <string name="match_again">再来一局</string>
 </resources>

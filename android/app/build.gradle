@@ -3,7 +3,15 @@ plugins { id 'com.android.application' }
 android {
     namespace 'edu.hitsz.aircraftwarplus'
     compileSdk 35
+    buildFeatures { buildConfig true }
     defaultConfig {
+        buildConfigField 'String', 'SERVER_HOST',
+                groovy.json.JsonOutput.toJson(providers.gradleProperty('aircraftwarHost').getOrElse(''))
+        buildConfigField 'String', 'RANK_SCHEME',
+                groovy.json.JsonOutput.toJson(providers.gradleProperty('aircraftwarRankScheme').getOrElse('http'))
+        buildConfigField 'int', 'RANK_PORT',
+                providers.gradleProperty('aircraftwarRankPort').getOrElse('8080').toInteger().toString()
+
         applicationId 'edu.hitsz.aircraftwarplus'
         minSdk 30
         targetSdk 35
@@ -18,4 +26,5 @@ android {
 
 dependencies {
     implementation project(':game-core')
+    implementation project(':network-protocol')
 }
