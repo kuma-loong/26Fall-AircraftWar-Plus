@@ -1,0 +1,30 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: aircraftwar-server:local
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${AIRCRAFTWAR_BIND:-0.0.0.0}:8888:8888"
+      - "${AIRCRAFTWAR_BIND:-0.0.0.0}:8080:8080"
+    volumes:
+      - ranks:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,exec,size=32m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 96
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "2", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+
+volumes:
+  ranks:

@@ -1,0 +1,7 @@
+**
+!server/
+!server/Dockerfile
+!server/build/
+!server/build/install/
+!server/build/install/aircraftwar-server/
+!server/build/install/aircraftwar-server/**
