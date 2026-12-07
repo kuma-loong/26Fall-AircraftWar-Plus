@@ -17,6 +17,7 @@ import edu.hitsz.aircraftwar.protocol.RoomState;
 import edu.hitsz.aircraftwarplus.R;
 import edu.hitsz.aircraftwarplus.game.BaseGame;
 import edu.hitsz.aircraftwarplus.game.GameAudio;
+import edu.hitsz.aircraftwarplus.game.SpectatorView;
 import edu.hitsz.aircraftwarplus.network.MatchClient;
 import edu.hitsz.aircraftwarplus.network.ServerPicker;
 import edu.hitsz.aircraftwarplus.settings.GamePreferences;
@@ -25,7 +26,7 @@ import edu.hitsz.dao.GameDifficulty;
 
 public final class MatchActivity extends Activity {
     private static final String EXTRA_DIFFICULTY = "difficulty";
-    private enum Phase { CONNECTING, LOBBY, PLAYING, WAITING, ENDED }
+    private enum Phase { CONNECTING, LOBBY, PLAYING, WAITING, SPECTATING, ENDED }
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private Phase phase = Phase.CONNECTING;
@@ -35,11 +36,14 @@ public final class MatchActivity extends Activity {
     private RoomState room;
     private BaseGame game;
     private GameAudio audio;
+    private SpectatorView spectator;
+    private boolean spectateRequested;
     private FrameLayout surface;
     private View panel;
     private TextView status;
     private TextView scores;
     private Button action;
+    private Button exit;
 
     public static Intent intent(Context context, GameDifficulty difficulty) {
         return new Intent(context, MatchActivity.class).putExtra(EXTRA_DIFFICULTY, difficulty.name());
@@ -57,7 +61,8 @@ public final class MatchActivity extends Activity {
         status = findViewById(R.id.match_status);
         scores = findViewById(R.id.match_scores);
         action = findViewById(R.id.match_action);
-        findViewById(R.id.match_exit).setOnClickListener(view -> finish());
+        exit = findViewById(R.id.match_exit);
+        exit.setOnClickListener(view -> leaveView());
         picker = new ServerPicker(this);
         findServer();
     }
@@ -91,6 +96,17 @@ public final class MatchActivity extends Activity {
             case START -> startRound(message.room());
             case RESULT -> result(message.room());
             case INTERRUPTED -> end(R.string.match_interrupted, true);
+            case SPECTATE_START -> startSpectating();
+            case SPECTATE_STOP -> {
+                if (game != null) {
+                    game.setObserver(null);
+                }
+            }
+            case SPECTATE_FRAME -> {
+                if (spectator != null) {
+                    spectator.showFrame(message.frame());
+                }
+            }
             case REJECTED -> end("FULL".equals(message.reason())
                     ? R.string.room_full : R.string.server_incompatible, true);
             default -> { }
@@ -135,6 +151,7 @@ public final class MatchActivity extends Activity {
         game = new BaseGame(this, difficulty, result -> main.post(() -> {
             if (phase == Phase.PLAYING && client == session) {
                 phase = Phase.WAITING;
+                game.setObserver(null);
                 session.send(Message.score(Message.Type.FINISH, result.score()));
                 showWaiting();
             }
@@ -151,7 +168,57 @@ public final class MatchActivity extends Activity {
     }
 
     private void showWaiting() {
-        showPanel(getString(R.string.match_waiting_result), 0, null);
+        boolean canSpectate = !spectateRequested && room != null
+                && room.opponent() != null && !room.opponent().finished();
+        int statusLabel = spectateRequested ? R.string.spectate_loading : R.string.match_waiting_result;
+        showPanel(getString(statusLabel), canSpectate ? R.string.spectate : 0, () -> {
+            spectateRequested = true;
+            client.send(Message.signal(Message.Type.SPECTATE_REQUEST));
+            showWaiting();
+        });
+    }
+
+    private void startSpectating() {
+        if (phase == Phase.PLAYING) {
+            MatchClient session = client;
+            game.setObserver(frame -> session.send(Message.frame(frame)));
+        } else if (phase == Phase.WAITING && spectateRequested) {
+            phase = Phase.SPECTATING;
+            detachGame();
+            spectator = new SpectatorView(this, GameUi.parseDifficulty(room.difficulty()));
+            surface.addView(spectator, new FrameLayout.LayoutParams(-1, -1));
+            panel.setVisibility(View.GONE);
+            surface.setVisibility(View.VISIBLE);
+            exit.setText(R.string.spectate_exit);
+            updateScores();
+        }
+    }
+
+    private void leaveView() {
+        if (phase == Phase.SPECTATING) {
+            client.send(Message.signal(Message.Type.SPECTATE_STOP));
+            stopSpectatorView();
+            phase = Phase.WAITING;
+            updateScores();
+            showWaiting();
+        } else {
+            finish();
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        leaveView();
+    }
+
+    private void stopSpectatorView() {
+        spectateRequested = false;
+        if (spectator != null) {
+            surface.removeView(spectator);
+            spectator = null;
+        }
+        exit.setText(R.string.return_to_menu);
     }
 
     private void updateScores() {
@@ -159,7 +226,8 @@ public final class MatchActivity extends Activity {
             scores.setVisibility(View.VISIBLE);
             RoomState.Player opponent = room.opponent();
             int rival = opponent == null ? 0 : opponent.score();
-            scores.setText(getString(R.string.match_scores, room.self().score(), rival));
+            int label = phase == Phase.SPECTATING ? R.string.spectate_scores : R.string.match_scores;
+            scores.setText(getString(label, room.self().score(), rival));
         }
     }
 
@@ -199,7 +267,13 @@ public final class MatchActivity extends Activity {
             client.close();
             client = null;
         }
+        stopSpectatorView();
+        detachGame();
+    }
+
+    private void detachGame() {
         if (game != null) {
+            game.setObserver(null);
             game.setActive(false);
             surface.removeView(game);
             game = null;

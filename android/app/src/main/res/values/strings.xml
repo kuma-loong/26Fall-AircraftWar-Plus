@@ -49,4 +49,9 @@
     <string name="score_upload_failed">成绩上传失败</string>
     <string name="online_rank_unavailable">无法读取联网排行榜</string>
     <string name="refresh_scores">刷新榜单</string>
+    <string name="spectate">观战对手</string>
+    <string name="spectate_loading">正在接收观战画面</string>
+    <string name="spectating">对手实时画面</string>
+    <string name="spectate_exit">结束观战</string>
+    <string name="spectate_scores">正在观战 · 本方 %1$d · 对手 %2$d</string>
 </resources>
