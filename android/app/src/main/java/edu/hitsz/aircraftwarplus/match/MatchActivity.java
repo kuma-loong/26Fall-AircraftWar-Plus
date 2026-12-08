@@ -156,7 +156,7 @@ public final class MatchActivity extends Activity {
                 showWaiting();
             }
         }), sound -> main.post(() -> {
-            if (audio != null) {
+            if (audio != null && client == session) {
                 audio.onSound(sound);
             }
         }), score -> session.send(Message.score(Message.Type.SCORE, score)));
@@ -226,7 +226,12 @@ public final class MatchActivity extends Activity {
             scores.setVisibility(View.VISIBLE);
             RoomState.Player opponent = room.opponent();
             int rival = opponent == null ? 0 : opponent.score();
-            int label = phase == Phase.SPECTATING ? R.string.spectate_scores : R.string.match_scores;
+            int label = R.string.match_scores;
+            if (phase == Phase.SPECTATING) {
+                label = R.string.spectate_scores;
+            } else if (phase == Phase.PLAYING && opponent != null && opponent.finished()) {
+                label = R.string.match_opponent_finished;
+            }
             scores.setText(getString(label, room.self().score(), rival));
         }
     }

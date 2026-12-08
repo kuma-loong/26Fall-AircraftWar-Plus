@@ -35,6 +35,7 @@
     <string name="ready_no">未准备</string>
     <string name="match_ready">准备</string>
     <string name="match_scores">本方 %1$d · 对手 %2$d</string>
+    <string name="match_opponent_finished">本方 %1$d · 对手 %2$d（已阵亡）</string>
     <string name="match_waiting_result">本方已阵亡，正在等待对手结束</string>
     <string name="match_interrupted">对战中断</string>
     <string name="match_win">你赢了</string>
