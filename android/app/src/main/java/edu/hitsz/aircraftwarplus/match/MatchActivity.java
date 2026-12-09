@@ -1,6 +1,7 @@
 package edu.hitsz.aircraftwarplus.match;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -19,10 +20,17 @@ import edu.hitsz.aircraftwarplus.game.BaseGame;
 import edu.hitsz.aircraftwarplus.game.GameAudio;
 import edu.hitsz.aircraftwarplus.game.SpectatorView;
 import edu.hitsz.aircraftwarplus.network.MatchClient;
+import edu.hitsz.aircraftwarplus.network.ServerEndpoint;
 import edu.hitsz.aircraftwarplus.network.ServerPicker;
+import edu.hitsz.aircraftwarplus.rank.LeaderboardActivity;
+import edu.hitsz.aircraftwarplus.rank.OnlineLeaderboardActivity;
+import edu.hitsz.aircraftwarplus.rank.ScoreSaveDialog;
 import edu.hitsz.aircraftwarplus.settings.GamePreferences;
 import edu.hitsz.aircraftwarplus.ui.GameUi;
+import edu.hitsz.application.mode.GameOverInfo;
 import edu.hitsz.dao.GameDifficulty;
+
+import java.util.UUID;
 
 public final class MatchActivity extends Activity {
     private static final String EXTRA_DIFFICULTY = "difficulty";
@@ -31,6 +39,7 @@ public final class MatchActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private Phase phase = Phase.CONNECTING;
     private ServerPicker picker;
+    private ServerEndpoint matchEndpoint;
     private MatchClient client;
     private GameDifficulty selection;
     private RoomState room;
@@ -42,6 +51,9 @@ public final class MatchActivity extends Activity {
     private View panel;
     private TextView status;
     private TextView scores;
+    private TextView finalScores;
+    private Button save;
+    private AlertDialog saveDialog;
     private Button action;
     private Button exit;
 
@@ -60,6 +72,8 @@ public final class MatchActivity extends Activity {
         panel = findViewById(R.id.match_panel);
         status = findViewById(R.id.match_status);
         scores = findViewById(R.id.match_scores);
+        finalScores = findViewById(R.id.match_final_scores);
+        save = findViewById(R.id.match_save);
         action = findViewById(R.id.match_action);
         exit = findViewById(R.id.match_exit);
         exit.setOnClickListener(view -> leaveView());
@@ -73,6 +87,7 @@ public final class MatchActivity extends Activity {
         scores.setVisibility(View.GONE);
         showPanel(getString(R.string.finding_server), 0, null);
         picker.select(endpoint -> {
+            matchEndpoint = endpoint;
             status.setText(R.string.connecting_server);
             MatchClient session = new MatchClient();
             client = session;
@@ -238,8 +253,7 @@ public final class MatchActivity extends Activity {
 
     private void result(RoomState state) {
         phase = Phase.ENDED;
-        room = state;
-        updateScores();
+        scores.setVisibility(View.GONE);
         closeRound();
         int outcome = switch (state.outcome()) {
             case WIN -> R.string.match_win;
@@ -247,12 +261,27 @@ public final class MatchActivity extends Activity {
             case DRAW -> R.string.match_draw;
         };
         showPanel(getString(outcome), R.string.match_again, this::findServer);
+        finalScores.setText(getString(R.string.match_scores, state.self().score(), state.opponent().score()));
+        finalScores.setVisibility(View.VISIBLE);
+        GameOverInfo result = new GameOverInfo(GameUi.parseDifficulty(state.difficulty()), state.self().score());
+        String roundId = UUID.randomUUID().toString();
+        ServerEndpoint endpoint = matchEndpoint;
+        save.setVisibility(View.VISIBLE);
+        save.setOnClickListener(view -> saveDialog = ScoreSaveDialog.create(this, result,
+                        name -> startActivity(LeaderboardActivity.scoredRound(this, result, name, roundId)),
+                        name -> startActivity(OnlineLeaderboardActivity.upload(this, result, name, roundId, endpoint)))
+                .setTitle(R.string.save_score)
+                .setNegativeButton(android.R.string.cancel, null)
+                .show());
     }
 
     private void showPanel(String text, int actionLabel, Runnable onAction) {
         surface.setVisibility(View.GONE);
         panel.setVisibility(View.VISIBLE);
         status.setText(text);
+        finalScores.setVisibility(View.GONE);
+        save.setVisibility(View.GONE);
+        save.setOnClickListener(null);
         action.setVisibility(actionLabel == 0 ? View.GONE : View.VISIBLE);
         if (actionLabel != 0) {
             action.setText(actionLabel);
@@ -300,6 +329,9 @@ public final class MatchActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (saveDialog != null) {
+            saveDialog.dismiss();
+        }
         closeRound();
         main.removeCallbacksAndMessages(null);
         super.onDestroy();

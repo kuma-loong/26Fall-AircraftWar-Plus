@@ -11,6 +11,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import edu.hitsz.aircraftwar.protocol.Protocol;
 import edu.hitsz.aircraftwar.protocol.RankEntry;
 import edu.hitsz.aircraftwarplus.R;
 import edu.hitsz.aircraftwarplus.network.RankClient;
@@ -35,6 +36,9 @@ public final class OnlineLeaderboardActivity extends Activity {
     private static final String EXTRA_NAME = "name";
     private static final String EXTRA_ROUND = "round";
     private static final String EXTRA_SCORE = "score";
+    private static final String EXTRA_RANK_HOST = "rank_host";
+    private static final String EXTRA_RANK_SCHEME = "rank_scheme";
+    private static final String EXTRA_RANK_PORT = "rank_port";
     private static final String STATE_UPLOADED = "uploaded";
 
     private final ExecutorService network = Executors.newSingleThreadExecutor();
@@ -43,6 +47,7 @@ public final class OnlineLeaderboardActivity extends Activity {
     private TextView status;
     private Button retry;
     private ServerPicker picker;
+    private ServerEndpoint matchEndpoint;
     private RankEntry pendingScore;
     private boolean uploaded;
 
@@ -58,11 +63,25 @@ public final class OnlineLeaderboardActivity extends Activity {
                 .putExtra(EXTRA_SCORE, result.score());
     }
 
+    public static Intent upload(Context context, GameOverInfo result, String playerName, String roundId,
+                                ServerEndpoint endpoint) {
+        return upload(context, result, playerName, roundId)
+                .putExtra(EXTRA_RANK_HOST, endpoint.host())
+                .putExtra(EXTRA_RANK_SCHEME, endpoint.rankScheme())
+                .putExtra(EXTRA_RANK_PORT, endpoint.rankPort());
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         Intent intent = getIntent();
         difficulty = GameUi.parseDifficulty(intent.getStringExtra(EXTRA_DIFFICULTY));
+        String host = intent.getStringExtra(EXTRA_RANK_HOST);
+        if (host != null) {
+            matchEndpoint = new ServerEndpoint(host, host, Protocol.MATCH_PORT,
+                    intent.getStringExtra(EXTRA_RANK_SCHEME),
+                    intent.getIntExtra(EXTRA_RANK_PORT, Protocol.RANK_PORT));
+        }
         uploaded = state != null && state.getBoolean(STATE_UPLOADED);
         String id = intent.getStringExtra(EXTRA_ROUND);
         if (!uploaded && id != null) {
@@ -88,7 +107,11 @@ public final class OnlineLeaderboardActivity extends Activity {
     private void refresh() {
         status.setText(R.string.finding_server);
         retry.setVisibility(View.GONE);
-        picker.select(this::load, () -> unavailable(R.string.server_not_found));
+        if (matchEndpoint == null) {
+            picker.select(this::load, () -> unavailable(R.string.server_not_found));
+        } else {
+            load(matchEndpoint);
+        }
     }
 
     private void load(ServerEndpoint endpoint) {

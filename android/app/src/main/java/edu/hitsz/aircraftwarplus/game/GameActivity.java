@@ -7,14 +7,12 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputFilter;
-import android.text.InputType;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 
 import edu.hitsz.aircraftwarplus.R;
 import edu.hitsz.aircraftwarplus.rank.LeaderboardActivity;
 import edu.hitsz.aircraftwarplus.rank.OnlineLeaderboardActivity;
+import edu.hitsz.aircraftwarplus.rank.ScoreSaveDialog;
 import edu.hitsz.aircraftwarplus.settings.GamePreferences;
 import edu.hitsz.aircraftwarplus.ui.GameUi;
 import edu.hitsz.application.mode.GameOverInfo;
@@ -105,37 +103,18 @@ public class GameActivity extends Activity {
         if (resultDialog != null) {
             return;
         }
-        EditText name = new EditText(this);
-        name.setSingleLine();
-        name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PERSON_NAME);
-        name.setFilters(new InputFilter[]{new InputFilter.LengthFilter(40)});
-        name.setHint(R.string.player_name);
-
-        FrameLayout form = new FrameLayout(this);
-        int padding = Math.round(24 * getResources().getDisplayMetrics().density);
-        form.setPadding(padding, 0, padding, 0);
-        form.addView(name, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
-
-        resultDialog = new AlertDialog.Builder(this)
+        resultDialog = ScoreSaveDialog.create(this, result,
+                name -> {
+                    startActivity(LeaderboardActivity.scoredRound(this, result, name, roundId));
+                    finish();
+                },
+                name -> {
+                    startActivity(OnlineLeaderboardActivity.upload(this, result, name, roundId));
+                    finish();
+                })
                 .setTitle(R.string.game_over)
-                .setMessage(getString(R.string.final_score, result.score()))
-                .setView(form)
                 .setCancelable(false)
-                .setPositiveButton(R.string.save_score, (dialog, which) -> {
-                    startActivity(LeaderboardActivity.scoredRound(this, result, nameFrom(name)));
-                    finish();
-                })
-                .setNeutralButton(R.string.upload_score, (dialog, which) -> {
-                    startActivity(OnlineLeaderboardActivity.upload(this, result, nameFrom(name), roundId));
-                    finish();
-                })
                 .setNegativeButton(R.string.return_to_menu, (dialog, which) -> finish())
                 .show();
-    }
-
-    private String nameFrom(EditText input) {
-        String name = input.getText().toString().trim();
-        return name.isEmpty() ? getString(R.string.default_player_name) : name;
     }
 }

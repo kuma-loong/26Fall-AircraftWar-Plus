@@ -39,7 +39,7 @@
     <string name="match_waiting_result">本方已阵亡，正在等待对手结束</string>
     <string name="match_interrupted">对战中断</string>
     <string name="match_win">你赢了</string>
-    <string name="match_loss">对手获胜</string>
+    <string name="match_loss">你输了</string>
     <string name="match_draw">平局</string>
     <string name="match_again">再来一局</string>
     <string name="open_online_leaderboard">联网排行榜</string>

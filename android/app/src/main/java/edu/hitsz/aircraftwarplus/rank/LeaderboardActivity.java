@@ -21,7 +21,6 @@ import edu.hitsz.dao.ScoreRecord;
 import edu.hitsz.application.mode.GameOverInfo;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -43,9 +42,9 @@ public class LeaderboardActivity extends Activity {
                 .putExtra(GameActivity.EXTRA_DIFFICULTY, difficulty.name());
     }
 
-    public static Intent scoredRound(Context context, GameOverInfo result, String playerName) {
+    public static Intent scoredRound(Context context, GameOverInfo result, String playerName, String roundId) {
         return intent(context, result.difficulty())
-                .putExtra(EXTRA_ROUND, UUID.randomUUID().toString())
+                .putExtra(EXTRA_ROUND, roundId)
                 .putExtra(EXTRA_NAME, playerName)
                 .putExtra(EXTRA_SCORE, result.score());
     }

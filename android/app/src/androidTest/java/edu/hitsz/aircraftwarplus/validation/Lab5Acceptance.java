@@ -69,7 +69,7 @@ public final class Lab5Acceptance extends Instrumentation {
             await(() -> text(match, "match_status", "正在等待对手结束"), "退出观战后等待");
             invoke(() -> match.findViewById(id(match, "match_action")).performClick());
             await(() -> hasScene(match), "再次收到观战画面");
-            await(() -> text(match, "match_status", "对手获胜"), "观战转入结算");
+            await(() -> text(match, "match_status", "你输了"), "观战转入结算");
         } else {
             await(() -> text(match, "match_scores", "对手 120"), "接收对手得分");
             setRound(match, 270, false);
@@ -79,9 +79,21 @@ public final class Lab5Acceptance extends Instrumentation {
             await(() -> text(match, "match_status", "你赢了"), "胜方结果");
         }
         String scores = first ? "本方 120 · 对手 270" : "本方 270 · 对手 120";
-        if (!text(match, "match_scores", scores)) {
-            throw new AssertionError("最终比分不一致");
+        if (!text(match, "match_final_scores", scores) || text(match, "match_scores", "本方")) {
+            throw new AssertionError("最终比分没有显示在结算区");
         }
+        saveResult(match, first);
+    }
+
+    private void saveResult(Activity match, boolean local) {
+        ActivityMonitor monitor = addMonitor(APP + (local
+                ? ".rank.LeaderboardActivity" : ".rank.OnlineLeaderboardActivity"), null, false);
+        invoke(() -> match.findViewById(id(match, "match_save")).performClick());
+        await(() -> clickAccessible(local ? "保存成绩" : "上传成绩"), "打开对战成绩保存入口");
+        if (waitForMonitorWithTimeout(monitor, 8000) == null) {
+            throw new AssertionError("未打开对战排行榜");
+        }
+        await(() -> containsAccessible(local ? "120" : "270"), "排行榜显示对战成绩");
     }
 
     private void single(Activity menu, int score, boolean upload) {
