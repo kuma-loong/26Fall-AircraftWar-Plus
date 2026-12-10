@@ -7,14 +7,17 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 import edu.hitsz.aircraftwarplus.game.BaseGame;
+import edu.hitsz.aircraftwarplus.game.SpectatorView;
 import edu.hitsz.application.GameEngine;
 import android.widget.TextView;
 
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
@@ -65,6 +68,7 @@ public final class Lab5Acceptance extends Instrumentation {
             await(() -> text(match, "match_action", "观战对手"), "阵亡后可以观战");
             invoke(() -> match.findViewById(id(match, "match_action")).performClick());
             await(() -> hasScene(match), "观战画面已渲染");
+            checkSpectatorDraws(match);
             invoke(() -> match.findViewById(id(match, "match_exit")).performClick());
             await(() -> text(match, "match_status", "正在等待对手结束"), "退出观战后等待");
             invoke(() -> match.findViewById(id(match, "match_action")).performClick());
@@ -94,6 +98,39 @@ public final class Lab5Acceptance extends Instrumentation {
             throw new AssertionError("未打开对战排行榜");
         }
         await(() -> containsAccessible(local ? "120" : "270"), "排行榜显示对战成绩");
+    }
+
+    private void checkSpectatorDraws(Activity match) {
+        ViewGroup surface = match.findViewById(id(match, "match_surface"));
+        View view = onMain(() -> surface.getChildAt(0));
+        Field lastFrame;
+        try {
+            lastFrame = SpectatorView.class.getDeclaredField("frame");
+            lastFrame.setAccessible(true);
+        } catch (NoSuchFieldException failure) {
+            throw new IllegalStateException(failure);
+        }
+        AtomicInteger frames = new AtomicInteger();
+        AtomicReference<Object> previous = new AtomicReference<>();
+        ViewTreeObserver.OnDrawListener observer = () -> {
+            try {
+                Object current = lastFrame.get(view);
+                if (current != null && previous.getAndSet(current) != current) {
+                    frames.incrementAndGet();
+                }
+            } catch (IllegalAccessException failure) {
+                throw new IllegalStateException(failure);
+            }
+        };
+        invoke(() -> view.getViewTreeObserver().addOnDrawListener(observer));
+        SystemClock.sleep(1000);
+        invoke(() -> view.getViewTreeObserver().removeOnDrawListener(observer));
+        Bundle report = new Bundle();
+        report.putString("stream", "\n观战一秒绘制 " + frames.get() + " 帧新画面\n");
+        sendStatus(0, report);
+        if (frames.get() < 14) {
+            throw new AssertionError("观战画面更新未达到每秒 14 帧");
+        }
     }
 
     private void single(Activity menu, int score, boolean upload) {

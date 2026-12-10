@@ -27,7 +27,7 @@ public final class SpectatorView extends View {
                 setContentDescription(getContext().getString(R.string.spectating));
             }
             frame = next;
-            invalidate();
+            postInvalidateOnAnimation();
         }
     }
 

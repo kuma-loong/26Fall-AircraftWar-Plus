@@ -23,7 +23,6 @@ import java.util.function.IntConsumer;
 
 @SuppressLint("ViewConstructor")
 public final class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runnable {
-    private static final int SNAPSHOT_INTERVAL_MILLIS = 100;
     private static final int WORLD_WIDTH = GameRenderer.WIDTH;
     private static final int WORLD_HEIGHT = GameRenderer.HEIGHT;
 
@@ -116,7 +115,6 @@ public final class BaseGame extends SurfaceView implements SurfaceHolder.Callbac
     public void run() {
         SurfaceHolder holder = getHolder();
         int previousScore = engine.getScore();
-        long nextSnapshot = 0;
         while (!Thread.currentThread().isInterrupted() && !engine.isGameOver()) {
             long frameStart = SystemClock.uptimeMillis();
             Touch next = target;
@@ -130,6 +128,10 @@ public final class BaseGame extends SurfaceView implements SurfaceHolder.Callbac
                 onScore.accept(score);
             }
             SceneFrame frame = captureFrame();
+            Consumer<SceneFrame> recipient = observer;
+            if (recipient != null) {
+                recipient.accept(frame);
+            }
             Canvas canvas = holder.lockCanvas();
             if (canvas != null) {
                 try {
@@ -138,11 +140,6 @@ public final class BaseGame extends SurfaceView implements SurfaceHolder.Callbac
                 } finally {
                     holder.unlockCanvasAndPost(canvas);
                 }
-            }
-            Consumer<SceneFrame> recipient = observer;
-            if (recipient != null && frameStart >= nextSnapshot) {
-                nextSnapshot = frameStart + SNAPSHOT_INTERVAL_MILLIS;
-                recipient.accept(frame);
             }
             if (engine.isGameOver()) {
                 onGameOver.accept(new GameOverInfo(engine.getDifficulty(), engine.getScore()));
