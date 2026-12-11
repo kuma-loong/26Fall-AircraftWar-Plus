@@ -2,25 +2,30 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/war_panel"
     android:gravity="center_vertical"
+    android:minHeight="68dp"
     android:orientation="horizontal"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="8dp">
 
     <TextView
         android:id="@+id/rank_number"
-        android:layout_width="40dp"
+        android:layout_width="38dp"
         android:layout_height="wrap_content"
+        android:background="@drawable/war_field"
+        android:fontFamily="sans-serif-medium"
         android:gravity="center"
-        android:textAppearance="?android:attr/textAppearanceMedium" />
+        android:minHeight="36dp"
+        android:textColor="@color/war_secondary"
+        android:textSize="14sp" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp">
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/rank_name"
@@ -28,27 +33,35 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
+            android:textColor="@color/war_text"
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/rank_time"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceSmall" />
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/war_secondary"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/rank_score"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp"
-        android:textAppearance="?android:attr/textAppearanceMedium" />
+        android:layout_marginStart="6dp"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="@color/war_accent"
+        android:textSize="19sp" />
 
     <Button
         android:id="@+id/rank_delete"
-        style="?android:attr/borderlessButtonStyle"
+        style="@style/War.Button.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:paddingHorizontal="8dp"
         android:text="@string/delete_score" />
 </LinearLayout>

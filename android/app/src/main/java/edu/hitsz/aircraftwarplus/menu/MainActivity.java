@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         ViewGroup menu = GameUi.createContent(this);
         getLayoutInflater().inflate(R.layout.activity_main, menu, true);
+        menu.findViewById(R.id.menu_banner).setClipToOutline(true);
 
         GamePreferences preferences = new GamePreferences(this);
         RadioGroup difficulties = menu.findViewById(R.id.difficulties);
