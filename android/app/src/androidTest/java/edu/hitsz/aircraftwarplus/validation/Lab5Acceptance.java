@@ -3,6 +3,7 @@ package edu.hitsz.aircraftwarplus.validation;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -42,8 +43,9 @@ public final class Lab5Acceptance extends Instrumentation {
             switch (mode) {
                 case "first" -> match(menu, true);
                 case "second" -> match(menu, false);
-                case "upload" -> single(menu, 4311, true);
-                case "local" -> single(menu, 4242, false);
+                case "upload" -> single(menu, 4311, true, false);
+                case "local" -> single(menu, 4242, false, false);
+                case "offline_upload" -> single(menu, 4801, true, true);
                 case "read" -> showRank(menu);
                 default -> throw new IllegalArgumentException(mode);
             }
@@ -93,7 +95,11 @@ public final class Lab5Acceptance extends Instrumentation {
         ActivityMonitor monitor = addMonitor(APP + (local
                 ? ".rank.LeaderboardActivity" : ".rank.OnlineLeaderboardActivity"), null, false);
         invoke(() -> match.findViewById(id(match, "match_save")).performClick());
-        await(() -> clickAccessible(local ? "保存成绩" : "上传成绩"), "打开对战成绩保存入口");
+        verifySaveButtons();
+        await(() -> clickAccessible("取消"), "取消保存");
+        await(() -> text(match, "match_save", "保存成绩"), "取消后显示结算");
+        invoke(() -> match.findViewById(id(match, "match_save")).performClick());
+        await(() -> clickAccessible(local ? "仅保存本地" : "保存并上传"), "打开对战成绩保存入口");
         if (waitForMonitorWithTimeout(monitor, 8000) == null) {
             throw new AssertionError("未打开对战排行榜");
         }
@@ -133,19 +139,52 @@ public final class Lab5Acceptance extends Instrumentation {
         }
     }
 
-    private void single(Activity menu, int score, boolean upload) {
+    private void single(Activity menu, int score, boolean upload, boolean offline) {
         Activity game = open(menu, "start_game", ".game.GameActivity");
         SystemClock.sleep(500);
         setRound(game, score, true);
-        String button = upload ? "上传成绩" : "保存成绩";
+        await(() -> text(game, "game_result_save", "保存成绩"), "单机结算");
         ActivityMonitor monitor = addMonitor(APP + (upload
                 ? ".rank.OnlineLeaderboardActivity" : ".rank.LeaderboardActivity"), null, false);
-        await(() -> clickAccessible(button), "单机结算按钮 " + button);
+        invoke(() -> game.findViewById(id(game, "game_result_save")).performClick());
+        verifySaveButtons();
+        String choice = upload ? "保存并上传" : "仅保存本地";
+        await(() -> clickAccessible(choice), "单机结算按钮 " + choice);
         Activity rank = waitForMonitorWithTimeout(monitor, 8000);
         if (rank == null) {
             throw new AssertionError("未打开排行榜");
         }
-        await(() -> containsAccessible(String.valueOf(score)), "榜单可见成绩 " + score);
+        if (offline) {
+            await(() -> containsAccessible("成绩已保存到本地，上传失败"), "上传失败时保留本地成绩");
+        } else {
+            await(() -> containsAccessible(String.valueOf(score)), "榜单可见成绩 " + score);
+        }
+        if (upload) {
+            invoke(rank::finish);
+            open(menu, "open_leaderboard", ".rank.LeaderboardActivity");
+            await(() -> containsAccessible(String.valueOf(score)), "保存并上传也写入本地榜单");
+        }
+    }
+
+    private void verifySaveButtons() {
+        await(() -> buttonLeft("保存并上传") >= 0, "成绩保存弹窗");
+        int cancel = buttonLeft("取消");
+        int local = buttonLeft("仅保存本地");
+        int upload = buttonLeft("保存并上传");
+        if (cancel < 0 || local <= cancel || upload <= local) {
+            throw new AssertionError("保存按钮必须由左至右排列为取消、仅保存本地、保存并上传");
+        }
+    }
+
+    private int buttonLeft(String label) {
+        for (AccessibilityNodeInfo node : accessible(label)) {
+            if (node.isClickable() && label.contentEquals(node.getText()) && node.isVisibleToUser()) {
+                Rect bounds = new Rect();
+                node.getBoundsInScreen(bounds);
+                return bounds.left;
+            }
+        }
+        return -1;
     }
 
     private void showRank(Activity menu) {

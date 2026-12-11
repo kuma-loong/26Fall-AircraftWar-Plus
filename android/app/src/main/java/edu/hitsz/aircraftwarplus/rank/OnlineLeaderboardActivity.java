@@ -56,16 +56,16 @@ public final class OnlineLeaderboardActivity extends Activity {
                 .putExtra(EXTRA_DIFFICULTY, difficulty.name());
     }
 
-    public static Intent upload(Context context, GameOverInfo result, String playerName, String roundId) {
+    public static Intent saveAndUpload(Context context, GameOverInfo result, String playerName, String roundId) {
         return intent(context, result.difficulty())
                 .putExtra(EXTRA_NAME, playerName)
                 .putExtra(EXTRA_ROUND, roundId)
                 .putExtra(EXTRA_SCORE, result.score());
     }
 
-    public static Intent upload(Context context, GameOverInfo result, String playerName, String roundId,
+    public static Intent saveAndUpload(Context context, GameOverInfo result, String playerName, String roundId,
                                 ServerEndpoint endpoint) {
-        return upload(context, result, playerName, roundId)
+        return saveAndUpload(context, result, playerName, roundId)
                 .putExtra(EXTRA_RANK_HOST, endpoint.host())
                 .putExtra(EXTRA_RANK_SCHEME, endpoint.rankScheme())
                 .putExtra(EXTRA_RANK_PORT, endpoint.rankPort());
@@ -105,10 +105,35 @@ public final class OnlineLeaderboardActivity extends Activity {
     }
 
     private void refresh() {
-        status.setText(R.string.finding_server);
         retry.setVisibility(View.GONE);
+        RankEntry entry = pendingScore;
+        if (entry == null) {
+            connect();
+            return;
+        }
+        status.setText(R.string.saving_local_score);
+        network.execute(() -> {
+            try (RankDbHelper database = new RankDbHelper(getApplicationContext())) {
+                SqliteScoreRecordDao dao = new SqliteScoreRecordDao(database, difficulty);
+                ScoreRecord saved = dao.recordRound(entry.roundId(), new ScoreRecord(entry.name(), entry.score(), null));
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        pendingScore = new RankEntry(entry.roundId(), saved.getPlayerName(),
+                                difficulty.name(), saved.getScore(), null);
+                        connect();
+                    }
+                });
+            } catch (RuntimeException exception) {
+                runOnUiThread(() -> unavailable(R.string.score_database_error));
+            }
+        });
+    }
+
+    private void connect() {
+        status.setText(R.string.finding_server);
         if (matchEndpoint == null) {
-            picker.select(this::load, () -> unavailable(R.string.server_not_found));
+            picker.select(this::load, () -> unavailable(pendingScore == null
+                    ? R.string.server_not_found : R.string.score_saved_server_not_found));
         } else {
             load(matchEndpoint);
         }
@@ -177,7 +202,7 @@ public final class OnlineLeaderboardActivity extends Activity {
     @Override
     protected void onDestroy() {
         picker.close();
-        network.shutdownNow();
+        network.shutdown();
         super.onDestroy();
     }
 }

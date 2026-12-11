@@ -55,3 +55,5 @@ rg -q '^通过 read$' "$logs/restored"
 "${compose[@]}" stop
 check_device "$1" local | tee "$logs/local"
 rg -q '^通过 local$' "$logs/local"
+check_device "$1" offline_upload | tee "$logs/offline_upload"
+rg -q '^通过 offline_upload$' "$logs/offline_upload"

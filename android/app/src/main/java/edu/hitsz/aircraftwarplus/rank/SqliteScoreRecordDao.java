@@ -2,6 +2,7 @@ package edu.hitsz.aircraftwarplus.rank;
 
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 
 import edu.hitsz.dao.GameDifficulty;
@@ -44,10 +45,20 @@ final class SqliteScoreRecordDao implements ScoreRecordDao {
         }
     }
 
-    void recordRound(String roundId, ScoreRecord record) {
+    ScoreRecord recordRound(String roundId, ScoreRecord record) {
         ContentValues values = valuesFor(record);
         values.put("round_id", roundId);
-        helper.getWritableDatabase().insertWithOnConflict(SCORES, null, values, SQLiteDatabase.CONFLICT_IGNORE);
+        SQLiteDatabase database = helper.getWritableDatabase();
+        if (database.insertWithOnConflict(SCORES, null, values, SQLiteDatabase.CONFLICT_IGNORE) != -1) {
+            return record;
+        }
+        try (Cursor cursor = database.query(SCORES, new String[]{"player_name", "score", "recorded_at"},
+                "round_id = ? AND difficulty = ?", new String[]{roundId, difficulty}, null, null, null)) {
+            if (cursor.moveToFirst()) {
+                return new ScoreRecord(cursor.getString(0), cursor.getInt(1), LocalDateTime.parse(cursor.getString(2)));
+            }
+        }
+        throw new SQLException("无法保存对局成绩");
     }
 
     @Override

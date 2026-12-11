@@ -97,7 +97,7 @@ public class LeaderboardActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.delete_score)
                 .setMessage(getString(R.string.delete_score_prompt, record.getPlayerName()))
-                .setNegativeButton(android.R.string.cancel, null)
+                .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.delete_score, (dialog, which) ->
                         refresh(() -> dao.deleteRecord(record)))
                 .show();

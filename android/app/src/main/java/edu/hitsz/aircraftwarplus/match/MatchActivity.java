@@ -267,12 +267,9 @@ public final class MatchActivity extends Activity {
         String roundId = UUID.randomUUID().toString();
         ServerEndpoint endpoint = matchEndpoint;
         save.setVisibility(View.VISIBLE);
-        save.setOnClickListener(view -> saveDialog = ScoreSaveDialog.create(this, result,
-                        name -> startActivity(LeaderboardActivity.scoredRound(this, result, name, roundId)),
-                        name -> startActivity(OnlineLeaderboardActivity.upload(this, result, name, roundId, endpoint)))
-                .setTitle(R.string.save_score)
-                .setNegativeButton(android.R.string.cancel, null)
-                .show());
+        save.setOnClickListener(view -> saveDialog = ScoreSaveDialog.show(this, result,
+                name -> startActivity(LeaderboardActivity.scoredRound(this, result, name, roundId)),
+                name -> startActivity(OnlineLeaderboardActivity.saveAndUpload(this, result, name, roundId, endpoint))));
     }
 
     private void showPanel(String text, int actionLabel, Runnable onAction) {

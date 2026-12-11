@@ -1,0 +1,15 @@
+<resources>
+    <color name="war_background">#0A1421</color>
+    <color name="war_panel">#142437</color>
+    <color name="war_field">#0C1A2A</color>
+    <color name="war_raised">#1B3248</color>
+    <color name="war_outline">#31516A</color>
+    <color name="war_text">#EDF6FC</color>
+    <color name="war_secondary">#B3C8D9</color>
+    <color name="war_accent">#6BE4EE</color>
+    <color name="war_on_accent">#072230</color>
+    <color name="war_ripple">#336BE4EE</color>
+    <color name="war_ripple_dark">#26072230</color>
+    <color name="war_banner_start">#18354D</color>
+    <color name="war_banner_end">#101F31</color>
+</resources>
