@@ -90,22 +90,6 @@ adb install -r app-debug.apk
 
 打开应用后选择难度并开始游戏，拖动屏幕操控英雄机。游戏结束后可保存成绩，也可从菜单打开当前难度的本地排行榜。
 
-### 构建签名的 Release APK
-
-使用同一份签名密钥构建后续版本。将密钥文件和密码保存在仓库之外，并妥善备份。设置以下环境变量后执行构建命令。
-
-```bash
-export AIRCRAFTWAR_KEYSTORE=/path/to/aircraftwar-release.p12
-export AIRCRAFTWAR_KEY_ALIAS=aircraftwar
-read -rs AIRCRAFTWAR_STORE_PASSWORD
-export AIRCRAFTWAR_STORE_PASSWORD
-read -rs AIRCRAFTWAR_KEY_PASSWORD
-export AIRCRAFTWAR_KEY_PASSWORD
-bash scripts/android-build.sh assembleRelease
-```
-
-签名后的安装包位于 `android/app/build/outputs/apk/release/app-release.apk`。未设置签名环境变量时，Release 构建生成未签名的 APK。
-
 ### 4. 在 Linux 工作站部署实验五服务端
 
 ```bash
